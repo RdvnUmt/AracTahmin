@@ -95,13 +95,13 @@ def load_data():
     return df
 
 
-def preprocessor():
+def preprocessor(numeric=NUMERIC, categorical=CATEGORICAL):
     return ColumnTransformer([
-        ("num", Pipeline([("fill", SimpleImputer()), ("scale", StandardScaler())]), NUMERIC),
+        ("num", Pipeline([("fill", SimpleImputer()), ("scale", StandardScaler())]), numeric),
         ("cat", Pipeline([
             ("fill", SimpleImputer(strategy="most_frequent")),
             ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
-        ]), CATEGORICAL),
+        ]), categorical),
     ])
 
 

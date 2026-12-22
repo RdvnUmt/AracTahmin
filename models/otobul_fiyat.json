@@ -1,0 +1,106 @@
+{
+  "ad": "AracTahmin fiyat modeli (OtoBul sürümü)",
+  "kaynak": "https://github.com/RdvnUmt/AracTahmin",
+  "algoritma": "Gradient Boosting (scikit-learn)",
+  "ilan_sayisi": 44464,
+  "veri": "arabam.com ilanları, çoğu Kasım 2025",
+  "referans_yili": 2025,
+  "test": {
+    "MAE": 83315.89665135996,
+    "RMSE": 126213.3949824874,
+    "R2": 0.9564220880609363,
+    "ortanca_hata_yuzde": 7.838789755808125
+  },
+  "aralik_yuzde": 16.9,
+  "girdiler": {
+    "sayisal": [
+      "Kilometre",
+      "Motor Hacmi",
+      "Motor Gücü",
+      "Araç Yaşı"
+    ],
+    "kategorik": [
+      "Marka",
+      "Garanti Durumu",
+      "Takasa Uygun",
+      "Kimden",
+      "Vites Tipi",
+      "Yakıt Tipi",
+      "Kasa Tipi",
+      "Çekiş"
+    ]
+  },
+  "kategoriler": {
+    "Marka": [
+      "Audi",
+      "BMW",
+      "Chevrolet",
+      "Citroen",
+      "Dacia",
+      "Fiat",
+      "Ford",
+      "Honda",
+      "Hyundai",
+      "Kia",
+      "Mercedes - Benz",
+      "Nissan",
+      "Opel",
+      "Peugeot",
+      "Renault",
+      "Seat",
+      "Skoda",
+      "Tofaş",
+      "Toyota",
+      "Volkswagen",
+      "Volvo"
+    ],
+    "Garanti Durumu": [
+      "-",
+      "Garantisi Var",
+      "Garantisi Yok"
+    ],
+    "Takasa Uygun": [
+      "-",
+      "Takasa Uygun",
+      "Takasa Uygun Değil"
+    ],
+    "Kimden": [
+      "Galeriden",
+      "Sahibinden",
+      "Yetkili Bayiden"
+    ],
+    "Vites Tipi": [
+      "Düz",
+      "Otomatik",
+      "Yarı Otomatik"
+    ],
+    "Yakıt Tipi": [
+      "Benzin",
+      "Dizel",
+      "Elektrik",
+      "Hibrit",
+      "LPG & Benzin"
+    ],
+    "Kasa Tipi": [
+      "Coupe",
+      "Diğer",
+      "Hatchback/3",
+      "Hatchback/5",
+      "Hatchback/5, 5 Koltuk",
+      "MPV",
+      "Sedan",
+      "Sedan, 5 Koltuk",
+      "Station wagon"
+    ],
+    "Çekiş": [
+      "-",
+      "4WD (Sürekli)",
+      "4x4",
+      "AWD (Elektronik)",
+      "Arkadan İtiş",
+      "Önden Çekiş"
+    ]
+  },
+  "fiyat_ust_siniri": 2447500.0,
+  "sklearn": "1.6.1"
+}

@@ -64,7 +64,28 @@ docs/        sonuçlar ve grafikler
 notebooks/   veri keşfi, ayar aramaları, model küçültme
 scraper/     ilan bağlantılarını ve ilanları toplayan betikler
 train.py     ön işleme, eğitim ve karşılaştırma
+otobul_model.py  OtoBul ilan sitesi için fiyat modeli
+models/      OtoBul modelinin ölçümleri
 ```
+
+## OtoBul'da kullanımı
+
+Model, başka bir projemiz olan [OtoBul](https://github.com/RdvnUmt/OtoBul) ilan sitesinde çalışıyor. Otomobil ilanında aracın tahmini piyasa değerini ve ilan fiyatının piyasanın ne kadar altında ya da üstünde olduğunu gösteriyor. İlan verirken de fiyat öneriyor.
+
+![OtoBul ilan sayfasında fiyat tahmini](https://raw.githubusercontent.com/RdvnUmt/OtoBul/main/docs/tahmin-ilan.jpg)
+
+OtoBul'un ilan formunda bütün özellikler sorulmuyor (tork, boyutlar, boya-değişen yok). Bu yüzden [`otobul_model.py`](otobul_model.py), Gradient Boosting modelini yalnızca formda olan 12 alanla yeniden eğitiyor ve `models/otobul_fiyat.joblib` dosyasına kaydediyor:
+
+```bash
+python otobul_model.py
+```
+
+| | R² | MAE | Araçların yarısında hata en fazla |
+|---|---:|---:|---:|
+| Bütün özelliklerle (`train.py`) | 0,964 | 72.870 TL | %6,7 |
+| Yalnızca OtoBul formundaki alanlarla | 0,956 | 83.316 TL | %7,8 |
+
+Fiyatı en çok belirleyen özellikler (yaş, marka, kilometre, motor gücü, vites) formda olduğu için kayıp küçük. Modelin ölçümleri ve bildiği değerler [`models/otobul_fiyat.json`](models/otobul_fiyat.json) dosyasında.
 
 ## Sınırlar
 
