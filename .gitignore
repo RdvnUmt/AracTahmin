@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+ProcessedData/
+*.joblib
+*.keras
+*.onnx
+*.tflite
+*.h5
+scraper/*.json

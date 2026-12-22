@@ -234,23 +234,25 @@ def get_car_data(url):
 
 
 
-# Rıdvan 
-#car_model_list = ["bmw","audi","citroen","fiat","ford","honda","hyundai"]
+BRANDS = [
+    "audi", "bmw", "chevrolet", "citroen", "dacia", "fiat", "ford", "honda",
+    "hyundai", "kia", "mercedes-benz", "nissan", "opel", "peugeot", "renault",
+    "seat", "skoda", "tofas", "toyota", "volkswagen", "volvo",
+]
 
-# Tavlan
-#car_model_list = ["mercedes-benz","opel","peugeot","renault","seat","skoda","tofas"]
-
-# Mirza chevrolette sorun oluştu onu düzeltirsin
-car_model_list = ["toyota","volkswagen","chevrolet", "dacia", "kia", "nissan", "volvo"]
+def save(car_model):
+    with open(f"car_data_{car_model}.json","w",encoding="utf-8") as file:
+        json.dump(dict_list,file,ensure_ascii=False, indent=4)
 
 
 json_data = []
 
-for car_model in car_model_list:
+for car_model in BRANDS:
+
+    dict_list.clear()
 
     with open(f"car_{car_model}_links.json","r") as file:
         json_data = json.load(file)
-        file.close()
 
 
 
@@ -262,7 +264,7 @@ for car_model in car_model_list:
     try:
         with open(f"car_data_{car_model}.json","r",encoding="utf-8") as file:
             json_control = json.load(file)
-            index = len(json_control) - 1
+            index = len(json_control)
                 
             for i in range(index):
                 dict_list.append(json_control[i])
@@ -278,8 +280,9 @@ for car_model in car_model_list:
 
         print(f"{Fore.rgb(0, 255, 0)} {index}. Araba  Süre => {finish_time - start_time}s")
         if(index % 25 == 0):
-            with open(f"car_data_{car_model}.json","w",encoding="utf-8") as file:
-                json.dump(dict_list,file,ensure_ascii=False, indent=4) 
+            save(car_model)
             print(f"{Fore.rgb(0, 255, 0)}Index {index}'e kadar işlem başarıyla tamamlandı.")
 
-    driver.quit()
+    save(car_model)
+
+driver.quit()

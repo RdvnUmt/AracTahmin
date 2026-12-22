@@ -13,25 +13,18 @@ car_link_set = set()
 print("Görev başlatıldı")
 #pip install selenium chromedriver_autoinstaller
 
-#Araba modelleri belirlenmeli 21 fazla veri modeli içeren modeller belirlendi.
-#İsminize göre yorum satırından kaldırıp kodunuzu çalıştırın
-# 21 Kasım'daki toplantıya kadar bitirmeye çalışın tahmini çalıştırma süresi 150 dk dır.
-
-# Rıdvan 
-#car_model_list = ["bmw","audi","citroen","fiat","ford","honda","hyundai"]
-
-# Tavlan
-#car_model_list = ["mercedes-benz","opel","peugeot","renault","seat","skoda","tofas"]
-
-# Mirza
-car_model_list = ["chevrolet", "dacia", "kia", "nissan", "volvo"]
+BRANDS = [
+    "audi", "bmw", "chevrolet", "citroen", "dacia", "fiat", "ford", "honda",
+    "hyundai", "kia", "mercedes-benz", "nissan", "opel", "peugeot", "renault",
+    "seat", "skoda", "tofas", "toyota", "volkswagen", "volvo",
+]
 
 
 
 
 
 
-for model in car_model_list:
+for model in BRANDS:
 
     starting_time = time.time()
 
@@ -60,7 +53,6 @@ for model in car_model_list:
             print("Model sayfası alınırken sorun oluştu.")
         
         time.sleep(10) 
-        #Web sitesinin tespit etmesini önlemek için bekle
 
         finish_time = time.time()
 
@@ -81,5 +73,3 @@ for model in car_model_list:
 
 
 driver.quit()
-
-

@@ -1,0 +1,14 @@
+numpy
+pandas
+scikit-learn==1.6.1
+matplotlib
+tensorflow==2.20.0  # yalnızca yapay sinir ağı için (train.py --no-ann ile gerekmez)
+
+# notebook
+jupyter
+seaborn
+
+# scraper/
+selenium
+chromedriver-autoinstaller
+colored
