@@ -1,109 +1,109 @@
 # AracTahmin
 
-Türkiye'deki ikinci el araç ilanlarından fiyat tahmini. Veriyi kendimiz topladık: arabam.com'dan 21 markaya ait 44.536 ilan. Üzerinde dört modeli karşılaştırdık.
+Price prediction for used cars in Turkey. We collected the data ourselves: 44,536 listings from 21 brands on arabam.com. We then compared four models on it.
 
-En düşük hata Gradient Boosting'den geldi: **R² 0,964**, ortanca hata **%6,7**. Yani test setindeki araçların yarısında tahmin, ilan fiyatından en fazla %6,7 sapıyor.
+Gradient Boosting had the lowest error: **R² 0.964** with a median error of **6.7%**. In other words, for half of the cars in the test set, the prediction is within 6.7% of the asking price.
 
-![Dört modelin test setindeki tahminleri](docs/tahminler.png)
+![Predictions of the four models on the test set](docs/tahminler.png)
 
-*Her nokta test setindeki bir araç. Çizgiye yakınlık, tahminin gerçek fiyata yakınlığını gösterir.*
+*Each dot is a car in the test set. The closer it is to the line, the closer the prediction is to the actual price.*
 
-## Sonuçlar
+## Results
 
-35.571 ilanla eğitildi, modelin hiç görmediği 8.893 ilanla ölçüldü.
+Trained on 35,571 listings and measured on 8,893 listings the models had never seen.
 
-| Model | Ortalama hata (MAE) | RMSE | R² | Ortanca hata |
+| Model | Mean error (MAE) | RMSE | R² | Median error |
 |---|---:|---:|---:|---:|
-| Linear Regression | 145.626 TL | 202.674 TL | 0,888 | %13,8 |
-| Random Forest | 73.772 TL | 116.122 TL | 0,963 | %6,7 |
-| **Gradient Boosting** | **72.870 TL** | **114.270 TL** | **0,964** | **%6,7** |
-| Yapay sinir ağı (3 eğitimin ortalaması) | 73.215 TL | 116.541 TL | 0,963 | %6,8 |
+| Linear Regression | 145,626 TL | 202,674 TL | 0.888 | 13.8% |
+| Random Forest | 73,772 TL | 116,122 TL | 0.963 | 6.7% |
+| **Gradient Boosting** | **72,870 TL** | **114,270 TL** | **0.964** | **6.7%** |
+| Neural network (average of 3 runs) | 73,215 TL | 116,541 TL | 0.963 | 6.8% |
 
-- Linear Regression belirgin şekilde geride. Fiyat; yaş ve kilometreyle doğrusal düşmüyor.
-- Diğer üç model birbirine çok yakın. Sinir ağının ortalama hatası eğitimden eğitime 71.904 ile 73.939 TL arasında değişiyor; bu fark, üç model arasındaki farktan büyük. Yani aralarında net bir kazanan yok.
+- Linear Regression is clearly behind. Price does not fall linearly with age and mileage.
+- The other three models are very close. The neural network's mean error varies between 71,904 and 73,939 TL from run to run, which is more than the gap between the three models. There is no clear winner among them.
 
-Bütün sayılar [`train.py`](train.py) çıktısıdır: [`docs/sonuclar.json`](docs/sonuclar.json).
+All numbers come from [`train.py`](train.py): [`docs/sonuclar.json`](docs/sonuclar.json).
 
-## Fiyatı en çok ne belirliyor?
+## What drives the price?
 
-![Özelliklerin önemi](docs/onem.png)
+![Feature importance](docs/onem.png)
 
-Bir özelliğin değerlerini test setinde rastgele karıştırıp tahminin ne kadar bozulduğuna baktık. En çok araç yaşı, ardından marka, kilometre ve motor gücü etkiliyor.
+We shuffled the values of one feature at a time in the test set and measured how much worse the predictions became. Car age matters most, followed by brand, mileage and engine power.
 
-## Nasıl çalışıyor?
+## How it works
 
 ```text
-arabam.com → scraper/ → Data/*.json → temizlik ve ön işleme → 4 model → docs/
+arabam.com → scraper/ → Data/*.json → cleaning and preprocessing → 4 models → docs/
 ```
 
-1. **Veri toplama:** Selenium ile önce ilan bağlantıları, sonra her ilanın özellikleri toplanıyor.
-2. **Temizlik:** "1801 - 2000 cm3" gibi aralıklar sayıya, "3 boyalı, 1 değişen" gibi metinler iki ayrı sütuna çevriliyor. Aynı özelliklere sahip tekrar ilanlar siliniyor ki test setine sızmasın.
-3. **Ön işleme:** Sayısal sütunlarda eksikler ortalamayla dolduruluyor ve ölçekleniyor, kategorik sütunlara one-hot uygulanıyor. İkisi de yalnızca eğitim setinden öğreniyor.
-4. **Modeller:** Random Forest ve Gradient Boosting ayarları `RandomizedSearchCV` ile seçildi. Sinir ağı, 64'er nöronlu iki gizli katmanı olan küçük bir Keras modeli.
+1. **Data collection:** Selenium first collects the listing links, then the details of each listing.
+2. **Cleaning:** Ranges such as "1801 - 2000 cm3" become numbers. Text such as "3 boyalı, 1 değişen" (3 repainted, 1 replaced part) becomes two separate columns. Listings with identical features are removed so that they cannot leak into the test set.
+3. **Preprocessing:** Missing numeric values are filled with the mean and scaled. Categorical columns are one-hot encoded. Both steps learn from the training set only.
+4. **Models:** Random Forest and Gradient Boosting settings were chosen with `RandomizedSearchCV`. The neural network is a small Keras model with two hidden layers of 64 neurons.
 
-Notebook'ta ayrıca sinir ağını 8 bit'e indirmeyi denedik: model 204 KB'tan 21 KB'a küçüldü, 100 örnekte hata yaklaşık %6 arttı.
+In the notebook we also tried reducing the neural network to 8 bits: the model shrank from 204 KB to 21 KB, and the error on 100 samples rose by about 6%.
 
-## Çalıştırma
+## Running it
 
-Python 3.12 ile denendi.
+Tested with Python 3.12.
 
 ```bash
 git clone https://github.com/RdvnUmt/AracTahmin.git
 cd AracTahmin
 pip install -r requirements.txt
 
-python train.py            # dört model
-python train.py --no-ann   # TensorFlow olmadan üç model
+python train.py            # four models
+python train.py --no-ann   # three models, without TensorFlow
 ```
 
-Veri repoda hazır geliyor, scraper'ı çalıştırmak gerekmiyor. Veri keşfi ve ayar aramaları [`notebooks/fiyat_tahmini.ipynb`](notebooks/fiyat_tahmini.ipynb) içinde.
+The data is included in the repo, so you do not need to run the scraper. Data exploration and the parameter searches are in [`notebooks/fiyat_tahmini.ipynb`](notebooks/fiyat_tahmini.ipynb). The notebook and code comments are in Turkish.
 
 ```text
-Data/        marka başına bir JSON dosyası
-docs/        sonuçlar ve grafikler
-notebooks/   veri keşfi, ayar aramaları, model küçültme
-scraper/     ilan bağlantılarını ve ilanları toplayan betikler
-train.py     ön işleme, eğitim ve karşılaştırma
-otobul_model.py  OtoBul ilan sitesi için fiyat modeli
-models/      OtoBul modelinin ölçümleri
+Data/        one JSON file per brand
+docs/        results and charts
+notebooks/   data exploration, parameter searches, model compression
+scraper/     scripts that collect the links and listings
+train.py     preprocessing, training and comparison
+otobul_model.py  price model for the OtoBul listings site
+models/      measurements of the OtoBul model
 ```
 
-## OtoBul'da kullanımı
+## Use in OtoBul
 
-Model, başka bir projemiz olan [OtoBul](https://github.com/RdvnUmt/OtoBul) ilan sitesinde çalışıyor. Otomobil ilanında aracın tahmini piyasa değerini ve ilan fiyatının piyasanın ne kadar altında ya da üstünde olduğunu gösteriyor. İlan verirken de fiyat öneriyor.
+The model runs in [OtoBul](https://github.com/RdvnUmt/OtoBul), another project of ours: a listings site. On a car listing, it shows the estimated market value and how far the asking price is above or below it. It also suggests a price when you create a listing.
 
-![OtoBul ilan sayfasında fiyat tahmini](https://raw.githubusercontent.com/RdvnUmt/OtoBul/main/docs/tahmin-ilan.jpg)
+![Price estimate on an OtoBul listing page](https://raw.githubusercontent.com/RdvnUmt/OtoBul/main/docs/tahmin-ilan.jpg)
 
-OtoBul'un ilan formunda bütün özellikler sorulmuyor (tork, boyutlar, boya-değişen yok). Bu yüzden [`otobul_model.py`](otobul_model.py), Gradient Boosting modelini yalnızca formda olan 12 alanla yeniden eğitiyor ve `models/otobul_fiyat.joblib` dosyasına kaydediyor:
+OtoBul's listing form does not ask for every feature (torque, dimensions, and repainted or replaced parts are missing). So [`otobul_model.py`](otobul_model.py) retrains the Gradient Boosting model using only the 12 fields in the form and saves it to `models/otobul_fiyat.joblib`:
 
 ```bash
 python otobul_model.py
 ```
 
-| | R² | MAE | Araçların yarısında hata en fazla |
+| | R² | MAE | Median error |
 |---|---:|---:|---:|
-| Bütün özelliklerle (`train.py`) | 0,964 | 72.870 TL | %6,7 |
-| Yalnızca OtoBul formundaki alanlarla | 0,956 | 83.316 TL | %7,8 |
+| With all features (`train.py`) | 0.964 | 72,870 TL | 6.7% |
+| With OtoBul's form fields only | 0.956 | 83,316 TL | 7.8% |
 
-Fiyatı en çok belirleyen özellikler (yaş, marka, kilometre, motor gücü, vites) formda olduğu için kayıp küçük. Modelin ölçümleri ve bildiği değerler [`models/otobul_fiyat.json`](models/otobul_fiyat.json) dosyasında.
+The loss is small because the features that matter most (age, brand, mileage, engine power, transmission) are all in the form. The model's measurements and the values it knows are in [`models/otobul_fiyat.json`](models/otobul_fiyat.json).
 
-## Sınırlar
+## Limitations
 
-- **Pahalı araçlar:** Fiyatlar 2,45 milyon TL'de sınırlandı; ilanların yaklaşık %5'i bu sınırda. Grafiklerin sağındaki dikey çizgi bu yüzden oluşuyor. Model bu fiyatın üstündeki araçlarda kullanılamaz.
-- **Zaman:** İlanların çoğu Kasım 2025'ten. Fiyatlar değiştikçe modelin yeniden eğitilmesi gerekir.
-- **İlan fiyatı:** Model satış fiyatını değil, satıcının istediği fiyatı öğreniyor.
-- **Model adı kullanılmıyor:** "A3" ya da "Corolla" gibi model adları çok fazla farklı değer içerdiği için çıkarıldı. Sonucu iyileştirmek için ilk denenecek şey bunları eklemek.
+- **Expensive cars:** Prices were capped at 2.45 million TL, and about 5% of the listings are at that cap. This causes the vertical line on the right side of the charts. The model cannot be used for cars above this price.
+- **Time:** Most listings are from November 2025. The model needs retraining as prices change.
+- **Asking price:** The model learns what sellers ask for, not what cars actually sell for.
+- **Model names are not used:** Names such as "A3" or "Corolla" were dropped because there are too many different values. Adding them is the first thing to try for better results.
 
-## Veri hakkında
+## About the data
 
-Satıcı adları, ilan başlıkları, ilan numaraları ve bağlantılar veriden çıkarıldı; konum yalnızca il düzeyinde. Veri eğitim amacıyla toplandı, arabam.com ile bir bağlantımız yok.
+Seller names, listing titles, listing numbers and links were removed from the data, and location is kept only at province level. The data was collected for educational purposes. We have no affiliation with arabam.com.
 
-## Ekip
+## Team
 
-YAP 470 dersi projesi, TOBB ETÜ.
+Project for the YAP 470 course at TOBB ETÜ.
 
 - [Rıdvan Umut Ünal](https://github.com/RdvnUmt)
 - [Yusuf Mirza Çoban](https://github.com/MalumMRZ)
 - [Taha Denizbek Tavlan](https://github.com/TahaTvln01)
 
-Lisans: [MIT](LICENSE)
+License: [MIT](LICENSE)

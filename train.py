@@ -46,6 +46,20 @@ CATEGORICAL = [
     "Kimden", "Vites Tipi", "Yakıt Tipi", "Kasa Tipi", "Çekiş",
 ]
 
+# Grafiklerde kullanılan İngilizce adlar
+LABELS = {
+    "Yapay Sinir Ağı": "Neural Network", "Kilometre": "Mileage", "Motor Hacmi": "Engine size",
+    "Motor Gücü": "Engine power", "Tork": "Torque", "Silindir Sayısı": "Cylinders",
+    "Minimum Güç": "Minimum power", "Maksimum Hız": "Top speed", "Yakıt Deposu": "Fuel tank",
+    "Şehir İçi Yakıt Tüketimi": "City fuel consumption", "Uzunluk": "Length",
+    "Genişlik": "Width", "Yükseklik": "Height", "Boş Ağırlığı": "Curb weight",
+    "Koltuk Sayısı": "Seats", "Bagaj Hacmi": "Trunk volume", "Aks Aralığı": "Wheelbase",
+    "Boya Sayısı": "Repainted parts", "Değişen Sayısı": "Replaced parts", "Araç Yaşı": "Car age",
+    "Marka": "Brand", "Garanti Durumu": "Warranty", "Aracın ilk sahibiyim": "First owner",
+    "Takasa Uygun": "Open to trade", "Kimden": "Seller type", "Vites Tipi": "Transmission",
+    "Yakıt Tipi": "Fuel type", "Kasa Tipi": "Body type", "Çekiş": "Drivetrain",
+}
+
 
 def range_mean(value):
     """'1801 - 2000 cm3' -> 1900.5"""
@@ -138,12 +152,12 @@ def plot_predictions(y_test, predictions, results, path):
     for ax, (name, y_pred) in zip(axes, predictions.items()):
         ax.scatter(y_test / 1e6, y_pred / 1e6, s=4, alpha=0.2, color="#2563eb", linewidths=0)
         ax.plot([0, limit], [0, limit], color="#111827", lw=1)
-        ax.set_title(f"{name}\nR² {results[name]['R2']:.3f}", fontsize=11)
-        ax.set_xlabel("Gerçek fiyat (milyon TL)")
+        ax.set_title(f"{LABELS.get(name, name)}\nR² {results[name]['R2']:.3f}", fontsize=11)
+        ax.set_xlabel("Actual price (million TL)")
         ax.set_xlim(0, limit * 1.05)
         ax.set_ylim(0, limit * 1.15)
         ax.spines[["top", "right"]].set_visible(False)
-    axes[0].set_ylabel("Tahmin (milyon TL)")
+    axes[0].set_ylabel("Predicted price (million TL)")
     fig.tight_layout()
     fig.savefig(path, dpi=130)
 
@@ -154,9 +168,9 @@ def plot_importance(model, x_test, y_test, path):
                                  scoring="neg_mean_absolute_error", random_state=SEED)
     top = pd.Series(imp.importances_mean, x_test.columns).sort_values().tail(10) / 1000
     fig, ax = plt.subplots(figsize=(7, 4))
-    bars = ax.barh(top.index, top.values, color="#2563eb")
+    bars = ax.barh([LABELS.get(n, n) for n in top.index], top.values, color="#2563eb")
     ax.bar_label(bars, fmt="%.0f", padding=3, fontsize=9)
-    ax.set_xlabel("Özellik karıştırılınca ortalama hatanın artışı (bin TL)")
+    ax.set_xlabel("Increase in mean error when shuffled (thousand TL)")
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
     fig.savefig(path, dpi=130)
